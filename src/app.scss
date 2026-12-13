@@ -18,18 +18,21 @@ body,
     width: 100%;
     height: 100vh;
     max-height: 100vh;
+    box-sizing: border-box;
+    padding: var(--pf-t--global--spacer--md, 1rem) var(--pf-t--global--spacer--lg, 1.5rem) var(--pf-t--global--spacer--md, 1rem);
     overflow: hidden;
     display: flex !important;
     flex-direction: column !important;
-    background: var(--pf-t--global--background--color--primary--default);
+    background: var(--pf-t--global--background--color--secondary--default) !important;
 
     .pf-v6-c-page__main-container {
         width: 100% !important;
         max-width: 100% !important;
         align-self: stretch !important;
         margin: 0 !important;
-        border: 0 !important;
-        border-radius: 0 !important;
+        background: var(--pf-t--global--background--color--primary--default) !important;
+        border: 1px solid var(--pf-t--global--border--color--default) !important;
+        border-radius: var(--pf-t--global--border--radius--medium, 12px) !important;
         box-shadow: none !important;
         flex: 1 1 0% !important;
         min-height: 0 !important;
@@ -51,6 +54,12 @@ body,
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .cfv-page {
+        padding: var(--pf-t--global--spacer--sm, 0.5rem);
     }
 }
 
