@@ -1,6 +1,7 @@
 node_modules/
 dist/
 *.deb
+*.rpm
 *.buildinfo
 *.changes
 *.tar.gz

@@ -3,7 +3,7 @@ PREFIX ?= /usr/local
 DESTDIR ?=
 INSTALL_DIR := $(DESTDIR)$(PREFIX)/share/cockpit/$(PACKAGE_NAME)
 
-.PHONY: all build dev typecheck install uninstall deb clean
+.PHONY: all build dev typecheck install uninstall deb rpm clean
 
 all: build
 
@@ -28,5 +28,8 @@ uninstall:
 deb: build
 	bash scripts/build-deb.sh
 
+rpm: build
+	bash scripts/build-rpm.sh
+
 clean:
-	rm -rf dist *.deb *.tgz
+	rm -rf dist *.deb *.rpm *.tgz

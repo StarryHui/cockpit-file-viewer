@@ -1,6 +1,6 @@
 {
   "name": "cockpit-file-viewer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "A native Cockpit plugin for browsing, previewing (code, Markdown, images, audio/video), editing, and managing server files.",
   "author": "StarryHui <niuzaniuza@outlook.com>",
@@ -37,9 +37,10 @@
     "watch": "node build.js --watch",
     "typecheck": "tsc --noEmit",
     "deb": "npm run build:prod && bash scripts/build-deb.sh",
+    "rpm": "npm run build:prod && bash scripts/build-rpm.sh",
     "install:cockpit": "npm run build:prod && node bin/cockpit-file-viewer.js install",
     "uninstall:cockpit": "node bin/cockpit-file-viewer.js uninstall",
-    "clean": "rm -rf dist *.deb *.tgz"
+    "clean": "rm -rf dist *.deb *.rpm *.tgz"
   },
   "dependencies": {
     "@patternfly/patternfly": "^6.4.0",

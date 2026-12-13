@@ -28,7 +28,7 @@ A native Cockpit plugin built with **React + PatternFly 6 + esbuild** for browsi
 
 ## 安装方式 / Installation
 
-### 方式 1：Debian / Ubuntu `.deb` 包安装
+### 方式 1：Debian / Ubuntu `.deb` 安装
 
 从 GitHub Releases 下载 `cockpit-file-viewer_<version>_all.deb`：
 
@@ -36,7 +36,15 @@ A native Cockpit plugin built with **React + PatternFly 6 + esbuild** for browsi
 sudo apt install ./cockpit-file-viewer_*_all.deb
 ```
 
-### 方式 2：通过 npm 一键安装
+### 方式 2：RHEL / Fedora / Rocky / Alma `.rpm` 安装
+
+从 GitHub Releases 下载 `cockpit-file-viewer-<version>-1.noarch.rpm`：
+
+```bash
+sudo dnf install ./cockpit-file-viewer-*.noarch.rpm
+```
+
+### 方式 3：通过 npm 一键安装
 
 ```bash
 # 系统级安装（安装到 /usr/local/share/cockpit/file-viewer）
@@ -49,7 +57,7 @@ npx cockpit-file-viewer install --user
 sudo npx cockpit-file-viewer uninstall
 ```
 
-### 方式 3：从源码编译安装
+### 方式 4：从源码编译安装
 
 需要 Node.js >= 18 和 npm：
 
@@ -78,15 +86,10 @@ npm run build:prod
 
 # 构建 Debian .deb 安装包
 make deb
+
+# 构建 RHEL / Fedora .rpm 安装包（需安装 rpm / rpm-build）
+make rpm
 ```
-
-### GitHub Actions 自动发布
-
-仓库已配置两套工作流：
-- `.github/workflows/ci.yml`：在 push / PR 时自动执行 TypeScript 检查、生产构建、`.deb` 包构建校验与 `npm pack` 校验。
-- `.github/workflows/release.yml`：推送 `v*` 标签（例如 `git tag v1.0.0 && git push --tags`）时自动构建 `.deb` 和 `.tgz` 并发布 GitHub Release；支持 **npm Trusted Publishers（OIDC 免密钥 + `--provenance` 来源证明）** 以及 `NPM_TOKEN` 回退自动发布到 npm。
-
----
 
 ## 系统依赖 / Runtime Requirements
 

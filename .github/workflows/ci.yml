@@ -34,6 +34,15 @@ jobs:
           dpkg-deb -I cockpit-file-viewer_*.deb
           dpkg-deb -c cockpit-file-viewer_*.deb
 
+      - name: Install rpmbuild and build RPM package (.rpm)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          chmod +x scripts/build-rpm.sh
+          ./scripts/build-rpm.sh
+          rpm -qip cockpit-file-viewer-*.noarch.rpm
+          rpm -qlp cockpit-file-viewer-*.noarch.rpm
+
       - name: Verify npm package tarball
         run: |
           npm pack --dry-run
@@ -44,4 +53,5 @@ jobs:
           name: cockpit-file-viewer-artifacts
           path: |
             cockpit-file-viewer_*.deb
+            cockpit-file-viewer-*.noarch.rpm
             dist/

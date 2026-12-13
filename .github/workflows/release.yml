@@ -1,4 +1,4 @@
-name: Release (.deb & npm)
+name: Release (.deb, .rpm & npm)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g. 1.0.0)"
+        description: "Release version (e.g. 1.0.1)"
         required: true
         type: string
 
@@ -59,6 +59,13 @@ jobs:
           chmod +x scripts/build-deb.sh
           ./scripts/build-deb.sh "${{ steps.ver.outputs.version }}"
 
+      - name: Build RPM package (.rpm)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          chmod +x scripts/build-rpm.sh
+          ./scripts/build-rpm.sh "${{ steps.ver.outputs.version }}"
+
       - name: Pack npm tarball (.tgz)
         run: npm pack
 
@@ -70,6 +77,7 @@ jobs:
           generate_release_notes: true
           files: |
             cockpit-file-viewer_${{ steps.ver.outputs.version }}_all.deb
+            cockpit-file-viewer-${{ steps.ver.outputs.version }}-1.noarch.rpm
             cockpit-file-viewer-${{ steps.ver.outputs.version }}.tgz
 
       - name: Upload npm tarball for publish job
