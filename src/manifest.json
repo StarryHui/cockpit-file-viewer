@@ -1,0 +1,18 @@
+{
+    "version": 0,
+    "requires": {
+        "cockpit": "239"
+    },
+    "menu": {
+        "index": {
+            "label": "File Viewer",
+            "order": 45,
+            "keywords": [
+                {
+                    "matches": ["files", "file", "explorer", "browser", "viewer", "preview", "image", "upload", "download", "editor"]
+                }
+            ]
+        }
+    },
+    "content-security-policy": "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline';"
+}

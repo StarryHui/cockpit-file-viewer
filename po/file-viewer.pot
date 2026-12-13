@@ -1,0 +1,356 @@
+# Translation template for cockpit-file-viewer.
+# Copyright (C) 2026 Cockpit File Viewer Contributors
+# This file is distributed under the MIT license.
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: cockpit-file-viewer 1.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/manifest.json
+msgid "File Viewer"
+msgstr ""
+
+#: src/manifest.json
+msgid "files"
+msgstr ""
+
+#: src/manifest.json
+msgid "preview"
+msgstr ""
+
+#: src/manifest.json
+msgid "image"
+msgstr ""
+
+msgid "Administrative access"
+msgstr ""
+
+msgid "Limited access"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Root /"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "New file"
+msgstr ""
+
+msgid "New folder"
+msgstr ""
+
+msgid "Filter current directory..."
+msgstr ""
+
+msgid "Show hidden files"
+msgstr ""
+
+msgid "Hide hidden files"
+msgstr ""
+
+msgid "Thumbnails: On"
+msgstr ""
+
+msgid "Thumbnails: Off"
+msgstr ""
+
+msgid "List view"
+msgstr ""
+
+msgid "Grid view"
+msgstr ""
+
+msgid "Toggle preview pane"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Permissions"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "$0 item"
+msgid_plural "$0 items"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "$0 selected"
+msgstr ""
+
+msgid "This directory is empty"
+msgstr ""
+
+msgid "No matching files"
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Saving..."
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Fullscreen"
+msgstr ""
+
+msgid "Exit fullscreen"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download (.tar.gz)"
+msgstr ""
+
+msgid "Download (.zip)"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Permissions / Owner"
+msgstr ""
+
+msgid "Compress"
+msgstr ""
+
+msgid "Extract here"
+msgstr ""
+
+msgid "Extract to..."
+msgstr ""
+
+msgid "Copy path"
+msgstr ""
+
+msgid "Path copied"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Rendered"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Rotate 90°"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Select a file to preview its content"
+msgstr ""
+
+msgid "Directory"
+msgstr ""
+
+msgid "Open directory"
+msgstr ""
+
+msgid "Binary file"
+msgstr ""
+
+msgid "This file cannot be previewed inline. Download it to inspect locally."
+msgstr ""
+
+msgid "Large file"
+msgstr ""
+
+msgid "File size is $0, exceeding the inline preview limit ($1)."
+msgstr ""
+
+msgid "Preview first 512 KB (read-only)"
+msgstr ""
+
+msgid "Load preview anyway"
+msgstr ""
+
+msgid "Note: Showing only the first 512 KB (read-only)."
+msgstr ""
+
+msgid "Drop files to upload to current directory"
+msgstr ""
+
+msgid "Target: $0"
+msgstr ""
+
+msgid "Uploading"
+msgstr ""
+
+msgid "Uploaded $0 file"
+msgid_plural "Uploaded $0 files"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Upload failed"
+msgstr ""
+
+msgid "Enter name"
+msgstr ""
+
+msgid "New name"
+msgstr ""
+
+msgid "Confirm deletion"
+msgstr ""
+
+msgid "Permanently delete folder \"$0\" and all its contents? This cannot be undone."
+msgstr ""
+
+msgid "Permanently delete file \"$0\"? This cannot be undone."
+msgstr ""
+
+msgid "Permanently delete $0 selected item? This cannot be undone."
+msgid_plural "Permanently delete $0 selected items? This cannot be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Copy to..."
+msgstr ""
+
+msgid "Move to..."
+msgstr ""
+
+msgid "Destination directory"
+msgstr ""
+
+msgid "Permissions & ownership"
+msgstr ""
+
+msgid "Octal mode (e.g. 0755, 0644)"
+msgstr ""
+
+msgid "Owner (username or UID)"
+msgstr ""
+
+msgid "Group (group name or GID)"
+msgstr ""
+
+msgid "Apply recursively to subdirectories and files"
+msgstr ""
+
+msgid "Read (r)"
+msgstr ""
+
+msgid "Write (w)"
+msgstr ""
+
+msgid "Execute (x)"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Others"
+msgstr ""
+
+msgid "Compress items"
+msgstr ""
+
+msgid "Archive filename"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "Extract archive"
+msgstr ""
+
+msgid "Enter absolute path and press Enter, e.g. /etc/nginx"
+msgstr ""
+
+msgid "Go"
+msgstr ""
+
+msgid "Symlink to"
+msgstr ""
+
+msgid "Clear selection"
+msgstr ""
+
+msgid "$0 / $1"
+msgstr ""
+
+msgid "You have unsaved changes. Discard them?"
+msgstr ""
+
+msgid "Error: "
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "$0 line"
+msgid_plural "$0 lines"
+msgstr[0] ""
+msgstr[1] ""

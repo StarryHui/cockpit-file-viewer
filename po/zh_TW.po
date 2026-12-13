@@ -1,0 +1,352 @@
+# Traditional Chinese translations for cockpit-file-viewer.
+# Copyright (C) 2026 Cockpit File Viewer Contributors
+# This file is distributed under the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: cockpit-file-viewer 1.0.0\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/manifest.json
+msgid "File Viewer"
+msgstr "檔案瀏覽"
+
+#: src/manifest.json
+msgid "files"
+msgstr "檔案"
+
+#: src/manifest.json
+msgid "preview"
+msgstr "預覽"
+
+#: src/manifest.json
+msgid "image"
+msgstr "圖片"
+
+msgid "Administrative access"
+msgstr "管理員權限"
+
+msgid "Limited access"
+msgstr "一般使用者權限"
+
+msgid "Home"
+msgstr "主目錄"
+
+msgid "Root /"
+msgstr "根目錄 /"
+
+msgid "Up"
+msgstr "上一層"
+
+msgid "Refresh"
+msgstr "重新整理"
+
+msgid "Upload"
+msgstr "上傳"
+
+msgid "New file"
+msgstr "新增檔案"
+
+msgid "New folder"
+msgstr "新增資料夾"
+
+msgid "Filter current directory..."
+msgstr "搜尋目前目錄..."
+
+msgid "Show hidden files"
+msgstr "顯示隱藏檔案"
+
+msgid "Hide hidden files"
+msgstr "隱藏點檔案"
+
+msgid "Thumbnails: On"
+msgstr "縮圖：開"
+
+msgid "Thumbnails: Off"
+msgstr "縮圖：關"
+
+msgid "List view"
+msgstr "清單檢視"
+
+msgid "Grid view"
+msgstr "格狀檢視"
+
+msgid "Toggle preview pane"
+msgstr "切換預覽面板"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Permissions"
+msgstr "權限"
+
+msgid "Owner"
+msgstr "擁有者"
+
+msgid "Modified"
+msgstr "修改時間"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "$0 item"
+msgid_plural "$0 items"
+msgstr[0] "$0 個項目"
+
+msgid "$0 selected"
+msgstr "已選 $0 項"
+
+msgid "This directory is empty"
+msgstr "此目錄為空"
+
+msgid "No matching files"
+msgstr "找不到相符的檔案"
+
+msgid "Loading..."
+msgstr "載入中..."
+
+msgid "Preview"
+msgstr "預覽"
+
+msgid "Edit"
+msgstr "編輯"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Saving..."
+msgstr "儲存中..."
+
+msgid "Saved"
+msgstr "已儲存"
+
+msgid "Unsaved changes"
+msgstr "未儲存的變更"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Confirm"
+msgstr "確定"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Fullscreen"
+msgstr "全螢幕"
+
+msgid "Exit fullscreen"
+msgstr "離開全螢幕"
+
+msgid "Download"
+msgstr "下載"
+
+msgid "Download (.tar.gz)"
+msgstr "打包下載 (.tar.gz)"
+
+msgid "Download (.zip)"
+msgstr "打包下載 (.zip)"
+
+msgid "Rename"
+msgstr "重新命名"
+
+msgid "Delete"
+msgstr "刪除"
+
+msgid "Copy"
+msgstr "複製"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Permissions / Owner"
+msgstr "權限 / 擁有者"
+
+msgid "Compress"
+msgstr "壓縮"
+
+msgid "Extract here"
+msgstr "解壓縮至此目錄"
+
+msgid "Extract to..."
+msgstr "解壓縮至..."
+
+msgid "Copy path"
+msgstr "複製路徑"
+
+msgid "Path copied"
+msgstr "已複製路徑"
+
+msgid "Source"
+msgstr "原始碼"
+
+msgid "Rendered"
+msgstr "算繪預覽"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom out"
+msgstr "縮小"
+
+msgid "Reset"
+msgstr "重設"
+
+msgid "Rotate 90°"
+msgstr "旋轉 90°"
+
+msgid "Previous"
+msgstr "上一張"
+
+msgid "Next"
+msgstr "下一張"
+
+msgid "Select a file to preview its content"
+msgstr "選擇檔案以預覽內容"
+
+msgid "Directory"
+msgstr "目錄"
+
+msgid "Open directory"
+msgstr "開啟目錄"
+
+msgid "Binary file"
+msgstr "二進位檔案"
+
+msgid "This file cannot be previewed inline. Download it to inspect locally."
+msgstr "此檔案無法線上預覽，請下載至本機檢視。"
+
+msgid "Large file"
+msgstr "檔案過大"
+
+msgid "File size is $0, exceeding the inline preview limit ($1)."
+msgstr "目前檔案大小為 $0，超過線上預覽上限 ($1)。"
+
+msgid "Preview first 512 KB (read-only)"
+msgstr "僅預覽前 512 KB（唯讀）"
+
+msgid "Load preview anyway"
+msgstr "仍要載入預覽"
+
+msgid "Note: Showing only the first 512 KB (read-only)."
+msgstr "注意：檔案過大，目前僅顯示前 512 KB（唯讀模式）。"
+
+msgid "Drop files to upload to current directory"
+msgstr "放開滑鼠即可上傳至目前目錄"
+
+msgid "Target: $0"
+msgstr "目標路徑：$0"
+
+msgid "Uploading"
+msgstr "上傳中"
+
+msgid "Uploaded $0 file"
+msgid_plural "Uploaded $0 files"
+msgstr[0] "已成功上傳 $0 個檔案"
+
+msgid "Upload failed"
+msgstr "上傳失敗"
+
+msgid "Enter name"
+msgstr "請輸入名稱"
+
+msgid "New name"
+msgstr "新名稱"
+
+msgid "Confirm deletion"
+msgstr "確認刪除"
+
+msgid "Permanently delete folder \"$0\" and all its contents? This cannot be undone."
+msgstr "確定要永久刪除資料夾「$0」及其所有內容嗎？此操作無法復原。"
+
+msgid "Permanently delete file \"$0\"? This cannot be undone."
+msgstr "確定要永久刪除檔案「$0」嗎？此操作無法復原。"
+
+msgid "Permanently delete $0 selected item? This cannot be undone."
+msgid_plural "Permanently delete $0 selected items? This cannot be undone."
+msgstr[0] "確定要永久刪除選取的 $0 個項目嗎？此操作無法復原。"
+
+msgid "Copy to..."
+msgstr "複製至..."
+
+msgid "Move to..."
+msgstr "移動至..."
+
+msgid "Destination directory"
+msgstr "目標目錄路徑"
+
+msgid "Permissions & ownership"
+msgstr "修改權限與擁有者"
+
+msgid "Octal mode (e.g. 0755, 0644)"
+msgstr "八進位權限（如 0755、0644）"
+
+msgid "Owner (username or UID)"
+msgstr "擁有者（使用者名稱或 UID）"
+
+msgid "Group (group name or GID)"
+msgstr "群組（群組名稱或 GID）"
+
+msgid "Apply recursively to subdirectories and files"
+msgstr "遞迴套用至子目錄與檔案"
+
+msgid "Read (r)"
+msgstr "讀取 (r)"
+
+msgid "Write (w)"
+msgstr "寫入 (w)"
+
+msgid "Execute (x)"
+msgstr "執行 (x)"
+
+msgid "Group"
+msgstr "群組"
+
+msgid "Others"
+msgstr "其他人"
+
+msgid "Compress items"
+msgstr "壓縮檔案"
+
+msgid "Archive filename"
+msgstr "壓縮檔名稱"
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Extract archive"
+msgstr "解壓縮檔案"
+
+msgid "Enter absolute path and press Enter, e.g. /etc/nginx"
+msgstr "輸入絕對路徑並按 Enter，例如 /etc/nginx"
+
+msgid "Go"
+msgstr "前往"
+
+msgid "Symlink to"
+msgstr "符號連結至"
+
+msgid "Clear selection"
+msgstr "取消選取"
+
+msgid "$0 / $1"
+msgstr "$0 / $1"
+
+msgid "You have unsaved changes. Discard them?"
+msgstr "目前檔案有未儲存的變更，確定放棄並離開嗎？"
+
+msgid "Error: "
+msgstr "操作失敗："
+
+msgid "Done"
+msgstr "操作成功"
+
+msgid "$0 line"
+msgid_plural "$0 lines"
+msgstr[0] "$0 行"

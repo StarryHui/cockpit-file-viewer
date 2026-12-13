@@ -1,0 +1,352 @@
+# Simplified Chinese translations for cockpit-file-viewer.
+# Copyright (C) 2026 Cockpit File Viewer Contributors
+# This file is distributed under the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: cockpit-file-viewer 1.0.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/manifest.json
+msgid "File Viewer"
+msgstr "文件浏览"
+
+#: src/manifest.json
+msgid "files"
+msgstr "文件"
+
+#: src/manifest.json
+msgid "preview"
+msgstr "预览"
+
+#: src/manifest.json
+msgid "image"
+msgstr "图片"
+
+msgid "Administrative access"
+msgstr "管理员权限"
+
+msgid "Limited access"
+msgstr "普通用户权限"
+
+msgid "Home"
+msgstr "主目录"
+
+msgid "Root /"
+msgstr "根目录 /"
+
+msgid "Up"
+msgstr "上一级"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Upload"
+msgstr "上传"
+
+msgid "New file"
+msgstr "新建文件"
+
+msgid "New folder"
+msgstr "新建文件夹"
+
+msgid "Filter current directory..."
+msgstr "搜索当前目录..."
+
+msgid "Show hidden files"
+msgstr "显示隐藏文件"
+
+msgid "Hide hidden files"
+msgstr "隐藏点文件"
+
+msgid "Thumbnails: On"
+msgstr "缩略图：开"
+
+msgid "Thumbnails: Off"
+msgstr "缩略图：关"
+
+msgid "List view"
+msgstr "列表视图"
+
+msgid "Grid view"
+msgstr "网格视图"
+
+msgid "Toggle preview pane"
+msgstr "切换预览面板"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Permissions"
+msgstr "权限"
+
+msgid "Owner"
+msgstr "所有者"
+
+msgid "Modified"
+msgstr "修改时间"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "$0 item"
+msgid_plural "$0 items"
+msgstr[0] "$0 项"
+
+msgid "$0 selected"
+msgstr "已选 $0 项"
+
+msgid "This directory is empty"
+msgstr "此目录为空"
+
+msgid "No matching files"
+msgstr "没有匹配的文件"
+
+msgid "Loading..."
+msgstr "加载中..."
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Saving..."
+msgstr "保存中..."
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "Unsaved changes"
+msgstr "未保存的更改"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Confirm"
+msgstr "确定"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Fullscreen"
+msgstr "全屏"
+
+msgid "Exit fullscreen"
+msgstr "退出全屏"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Download (.tar.gz)"
+msgstr "打包下载 (.tar.gz)"
+
+msgid "Download (.zip)"
+msgstr "打包下载 (.zip)"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Permissions / Owner"
+msgstr "权限 / 所有者"
+
+msgid "Compress"
+msgstr "压缩"
+
+msgid "Extract here"
+msgstr "解压到当前目录"
+
+msgid "Extract to..."
+msgstr "解压到..."
+
+msgid "Copy path"
+msgstr "复制路径"
+
+msgid "Path copied"
+msgstr "路径已复制"
+
+msgid "Source"
+msgstr "源码"
+
+msgid "Rendered"
+msgstr "渲染预览"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom out"
+msgstr "缩小"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Rotate 90°"
+msgstr "旋转 90°"
+
+msgid "Previous"
+msgstr "上一张"
+
+msgid "Next"
+msgstr "下一张"
+
+msgid "Select a file to preview its content"
+msgstr "选择一个文件以预览内容"
+
+msgid "Directory"
+msgstr "目录"
+
+msgid "Open directory"
+msgstr "打开目录"
+
+msgid "Binary file"
+msgstr "二进制文件"
+
+msgid "This file cannot be previewed inline. Download it to inspect locally."
+msgstr "此文件不是可预览的文本或媒体格式，你可以下载到本地查看。"
+
+msgid "Large file"
+msgstr "文件较大"
+
+msgid "File size is $0, exceeding the inline preview limit ($1)."
+msgstr "当前文件大小为 $0，超过在线预览上限 ($1)。"
+
+msgid "Preview first 512 KB (read-only)"
+msgstr "仅预览前 512 KB（只读）"
+
+msgid "Load preview anyway"
+msgstr "仍然加载预览"
+
+msgid "Note: Showing only the first 512 KB (read-only)."
+msgstr "注意：文件过大，当前仅显示前 512 KB（只读模式）。"
+
+msgid "Drop files to upload to current directory"
+msgstr "松开鼠标即可上传到当前目录"
+
+msgid "Target: $0"
+msgstr "目标路径：$0"
+
+msgid "Uploading"
+msgstr "正在上传"
+
+msgid "Uploaded $0 file"
+msgid_plural "Uploaded $0 files"
+msgstr[0] "成功上传 $0 个文件"
+
+msgid "Upload failed"
+msgstr "上传失败"
+
+msgid "Enter name"
+msgstr "请输入名称"
+
+msgid "New name"
+msgstr "新名称"
+
+msgid "Confirm deletion"
+msgstr "确认删除"
+
+msgid "Permanently delete folder \"$0\" and all its contents? This cannot be undone."
+msgstr "确定要永久删除目录 “$0” 及其全部内容吗？此操作无法撤销。"
+
+msgid "Permanently delete file \"$0\"? This cannot be undone."
+msgstr "确定要永久删除文件 “$0” 吗？此操作无法撤销。"
+
+msgid "Permanently delete $0 selected item? This cannot be undone."
+msgid_plural "Permanently delete $0 selected items? This cannot be undone."
+msgstr[0] "确定要永久删除选中的 $0 个项目吗？此操作无法撤销。"
+
+msgid "Copy to..."
+msgstr "复制到..."
+
+msgid "Move to..."
+msgstr "移动到..."
+
+msgid "Destination directory"
+msgstr "目标目录路径"
+
+msgid "Permissions & ownership"
+msgstr "修改权限与所有者"
+
+msgid "Octal mode (e.g. 0755, 0644)"
+msgstr "八进制权限（如 0755、0644）"
+
+msgid "Owner (username or UID)"
+msgstr "所有者（用户名或 UID）"
+
+msgid "Group (group name or GID)"
+msgstr "所属组（组名或 GID）"
+
+msgid "Apply recursively to subdirectories and files"
+msgstr "递归应用到子目录和文件"
+
+msgid "Read (r)"
+msgstr "读取 (r)"
+
+msgid "Write (w)"
+msgstr "写入 (w)"
+
+msgid "Execute (x)"
+msgstr "执行 (x)"
+
+msgid "Group"
+msgstr "所属组"
+
+msgid "Others"
+msgstr "其他人"
+
+msgid "Compress items"
+msgstr "压缩文件"
+
+msgid "Archive filename"
+msgstr "压缩包文件名"
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Extract archive"
+msgstr "解压文件"
+
+msgid "Enter absolute path and press Enter, e.g. /etc/nginx"
+msgstr "输入绝对路径并回车，例如 /etc/nginx"
+
+msgid "Go"
+msgstr "前往"
+
+msgid "Symlink to"
+msgstr "链接到"
+
+msgid "Clear selection"
+msgstr "取消选择"
+
+msgid "$0 / $1"
+msgstr "$0 / $1"
+
+msgid "You have unsaved changes. Discard them?"
+msgstr "当前文件有未保存的更改，确定放弃并离开吗？"
+
+msgid "Error: "
+msgstr "操作失败："
+
+msgid "Done"
+msgstr "操作成功"
+
+msgid "$0 line"
+msgid_plural "$0 lines"
+msgstr[0] "$0 行"

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.deb
+*.buildinfo
+*.changes
+*.tar.gz
+*.tgz
+debian/cockpit-file-viewer/
+debian/.debhelper/
+debian/files
+debian/debhelper-build-stamp
+.DS_Store

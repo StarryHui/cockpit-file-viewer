@@ -1,0 +1,112 @@
+name: Release (.deb & npm)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: ver
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            RAW="${{ inputs.version }}"
+          else
+            RAW="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${RAW#v}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync package.json version
+        run: npm version "${{ steps.ver.outputs.version }}" --no-git-tag-version --allow-same-version
+
+      - name: Typecheck & build production bundle
+        run: |
+          npm run typecheck
+          npm run build:prod
+
+      - name: Build Debian package (.deb)
+        run: |
+          chmod +x scripts/build-deb.sh
+          ./scripts/build-deb.sh "${{ steps.ver.outputs.version }}"
+
+      - name: Pack npm tarball (.tgz)
+        run: npm pack
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "cockpit-file-viewer ${{ steps.ver.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            cockpit-file-viewer_${{ steps.ver.outputs.version }}_all.deb
+            cockpit-file-viewer-${{ steps.ver.outputs.version }}.tgz
+
+      - name: Upload npm tarball for publish job
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: cockpit-file-viewer-${{ steps.ver.outputs.version }}.tgz
+
+  publish-npm:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Upgrade npm CLI for OIDC Trusted Publishing (>= 11.5.1)
+        run: npm install -g npm@latest
+
+      - name: Download npm tarball
+        uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+
+      - name: Publish to npm (OIDC Trusted Publisher or NPM_TOKEN fallback)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [[ -n "${NODE_AUTH_TOKEN}" ]]; then
+            npm publish cockpit-file-viewer-${{ needs.release.outputs.version }}.tgz --provenance --access public
+          else
+            # Remove empty auth token line if setup-node injected one, so npm uses OIDC Trusted Publishing
+            unset NODE_AUTH_TOKEN
+            npm publish cockpit-file-viewer-${{ needs.release.outputs.version }}.tgz --provenance --access public
+          fi
