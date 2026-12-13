@@ -335,11 +335,25 @@ export const PreviewContent: React.FC<Props> = ({
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [viewMode, handleSave, entry?.category, goPrevImage, goNextImage]);
 
-    // Highlighted code lines memo
-    const highlightedLines = useMemo(() => {
-        if (!entry || loadState.status !== "text" || viewMode !== "source") return [];
-        const html = highlightCode(loadState.content, entry.name, 300_000);
-        return html.split("\n");
+    // Highlighted code HTML & sticky line-number gutter (avoids creating 10,000+ <tr><td> DOM nodes)
+    const { highlightedHtml, gutterLines } = useMemo(() => {
+        if (!entry || loadState.status !== "text" || viewMode !== "source") {
+            return { highlightedHtml: "", gutterLines: "" };
+        }
+        const content = loadState.content;
+        const html = highlightCode(content, entry.name, 300_000);
+        let lines = 1;
+        for (let i = 0; i < content.length; i++) {
+            if (content.charCodeAt(i) === 10) lines++;
+        }
+        const nums = new Array<string>(lines);
+        for (let i = 0; i < lines; i++) {
+            nums[i] = String(i + 1);
+        }
+        return {
+            highlightedHtml: content.endsWith("\n") ? `${html}\n ` : html || " ",
+            gutterLines: nums.join("\n"),
+        };
     }, [entry, loadState, viewMode]);
 
     // Rendered Markdown HTML memo
@@ -756,19 +770,15 @@ export const PreviewContent: React.FC<Props> = ({
                     />
                 ) : (
                     <div className="cfv-code-scroll">
-                        <table className="cfv-code-table">
-                            <tbody>
-                                {highlightedLines.map((lineHtml, idx) => (
-                                    <tr key={idx}>
-                                        <td className="cfv-code-ln">{idx + 1}</td>
-                                        <td
-                                            className="cfv-code-line hljs"
-                                            dangerouslySetInnerHTML={{ __html: lineHtml || " " }}
-                                        />
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <div className="cfv-code-viewer-inner">
+                            <div className="cfv-code-gutter" aria-hidden="true">
+                                {gutterLines}
+                            </div>
+                            <pre
+                                className="cfv-code-pre hljs"
+                                dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+                            />
+                        </div>
                     </div>
                 )}
             </div>

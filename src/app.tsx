@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
     Alert,
     AlertActionCloseButton,
@@ -159,9 +159,12 @@ export const App: React.FC = () => {
     const [toasts, setToasts] = useState<ToastItem[]>([]);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const listBodyRef = useRef<HTMLDivElement | null>(null);
     const dragCounterRef = useRef(0);
     const internalDragRef = useRef(false);
     const toastSeqRef = useRef(1);
+    const previewPathRef = useRef<string | null>(null);
+    previewPathRef.current = previewEntry?.path ?? null;
 
     // Track in-page drags so dragging images/text inside the app never triggers file upload overlay
     useEffect(() => {
@@ -200,6 +203,10 @@ export const App: React.FC = () => {
                 setEntries(listing.entries);
                 setSelectedPaths(new Set());
                 setPathInput(listing.path);
+                if (listBodyRef.current) {
+                    listBodyRef.current.scrollTop = 0;
+                    listBodyRef.current.scrollLeft = 0;
+                }
                 if (pushLocation && window.cockpit?.location) {
                     const existing = window.cockpit.location.options?.path;
                     if (existing !== listing.path) {
@@ -300,9 +307,12 @@ export const App: React.FC = () => {
         });
     };
 
+    // Deferred search query keeps typing instant even in 10,000+ file directories
+    const deferredSearch = useDeferredValue(searchQuery);
+
     // Filtered and sorted directory entries
     const visibleEntries = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
+        const q = deferredSearch.trim().toLowerCase();
         const filtered = entries.filter((e) => {
             if (!showHidden && e.name.startsWith(".")) return false;
             if (q && !e.name.toLowerCase().includes(q)) return false;
@@ -316,7 +326,32 @@ export const App: React.FC = () => {
             if (sortBy === "mtime") return (a.mtime - b.mtime) * mul;
             return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }) * mul;
         });
-    }, [entries, showHidden, searchQuery, sortBy, sortDir]);
+    }, [entries, showHidden, deferredSearch, sortBy, sortDir]);
+
+    const handleToggleSelect = useCallback((path: string, checked: boolean) => {
+        setSelectedPaths((prev) => {
+            const next = new Set(prev);
+            if (checked) next.add(path);
+            else next.delete(path);
+            return next;
+        });
+    }, []);
+
+    const handleToggleSelectAll = useCallback(
+        (checked: boolean) => {
+            if (checked) {
+                setSelectedPaths(new Set(visibleEntries.map((e) => e.path)));
+            } else {
+                setSelectedPaths(new Set());
+            }
+        },
+        [visibleEntries]
+    );
+
+    const handleSortChange = useCallback((col: SortColumn, dir: SortDirection) => {
+        setSortBy(col);
+        setSortDir(dir);
+    }, []);
 
     const imageEntries = useMemo(
         () => visibleEntries.filter((e) => e.category === "image" && !e.brokenSymlink),
@@ -445,13 +480,13 @@ export const App: React.FC = () => {
                 }
             },
             onSelectPreview: (entry) => {
-                if (previewEntry?.path !== entry.path && !confirmLeaveDirty()) return;
+                if (previewPathRef.current !== entry.path && !confirmLeaveDirty()) return;
                 setEditorDirty(false);
                 setPreviewEntry(entry);
                 setPreviewOpen(true);
             },
             onOpenFullscreen: (entry, editMode = false) => {
-                if (previewEntry?.path !== entry.path && !confirmLeaveDirty()) return;
+                if (previewPathRef.current !== entry.path && !confirmLeaveDirty()) return;
                 setEditorDirty(false);
                 setPreviewEntry(entry);
                 setFullscreenEdit(editMode);
@@ -486,7 +521,6 @@ export const App: React.FC = () => {
             handleDownloadEntry,
             navigateTo,
             notify,
-            previewEntry?.path,
             runAction,
             t.operationDone,
             t.pathCopied,
@@ -964,70 +998,51 @@ export const App: React.FC = () => {
                 <PageSection hasBodyWrapper={false} isFilled padding={{ default: "noPadding" }} className="cfv-main-section">
                     <Drawer isExpanded={previewOpen} isInline className="cfv-drawer">
                         <DrawerContent panelContent={previewDrawerPanel}>
-                            <DrawerContentBody className="cfv-list-body">
-                                {loading ? (
-                                    <div className="cfv-center-state">
-                                        <Spinner size="xl" aria-label={t.loading} />
-                                    </div>
-                                ) : dirError ? (
-                                    <div className="cfv-error-pad">
-                                        <Alert variant="danger" isInline title={dirError} />
-                                    </div>
-                                ) : visibleEntries.length === 0 ? (
-                                    <EmptyState
-                                        headingLevel="h4"
-                                        titleText={searchQuery ? t.noMatches : t.emptyDir}
-                                        icon={FolderIcon}
-                                    >
-                                        <EmptyStateBody />
-                                    </EmptyState>
-                                ) : viewMode === "list" ? (
-                                    <FileListView
-                                        entries={visibleEntries}
-                                        selectedPaths={selectedPaths}
-                                        activeEntryPath={previewEntry?.path || null}
-                                        sortBy={sortBy}
-                                        sortDir={sortDir}
-                                        onSortChange={(col, dir) => {
-                                            setSortBy(col);
-                                            setSortDir(dir);
-                                        }}
-                                        onToggleSelect={(path, checked) => {
-                                            setSelectedPaths((prev) => {
-                                                const next = new Set(prev);
-                                                if (checked) next.add(path);
-                                                else next.delete(path);
-                                                return next;
-                                            });
-                                        }}
-                                        onToggleSelectAll={(checked) => {
-                                            if (checked) {
-                                                setSelectedPaths(new Set(visibleEntries.map((e) => e.path)));
-                                            } else {
-                                                setSelectedPaths(new Set());
-                                            }
-                                        }}
-                                        actions={entryActions}
-                                        t={t}
-                                    />
-                                ) : (
-                                    <FileGridView
-                                        entries={visibleEntries}
-                                        selectedPaths={selectedPaths}
-                                        activeEntryPath={previewEntry?.path || null}
-                                        thumbnailsEnabled={thumbnailsEnabled}
-                                        onToggleSelect={(path, checked) => {
-                                            setSelectedPaths((prev) => {
-                                                const next = new Set(prev);
-                                                if (checked) next.add(path);
-                                                else next.delete(path);
-                                                return next;
-                                            });
-                                        }}
-                                        actions={entryActions}
-                                        t={t}
-                                    />
-                                )}
+                            <DrawerContentBody className="cfv-list-body-shell">
+                                <div ref={listBodyRef} className="cfv-list-body">
+                                    {loading ? (
+                                        <div className="cfv-center-state">
+                                            <Spinner size="xl" aria-label={t.loading} />
+                                        </div>
+                                    ) : dirError ? (
+                                        <div className="cfv-error-pad">
+                                            <Alert variant="danger" isInline title={dirError} />
+                                        </div>
+                                    ) : visibleEntries.length === 0 ? (
+                                        <EmptyState
+                                            headingLevel="h4"
+                                            titleText={searchQuery ? t.noMatches : t.emptyDir}
+                                            icon={FolderIcon}
+                                        >
+                                            <EmptyStateBody />
+                                        </EmptyState>
+                                    ) : viewMode === "list" ? (
+                                        <FileListView
+                                            entries={visibleEntries}
+                                            selectedPaths={selectedPaths}
+                                            activeEntryPath={previewEntry?.path || null}
+                                            scrollContainerRef={listBodyRef}
+                                            sortBy={sortBy}
+                                            sortDir={sortDir}
+                                            onSortChange={handleSortChange}
+                                            onToggleSelect={handleToggleSelect}
+                                            onToggleSelectAll={handleToggleSelectAll}
+                                            actions={entryActions}
+                                            t={t}
+                                        />
+                                    ) : (
+                                        <FileGridView
+                                            entries={visibleEntries}
+                                            selectedPaths={selectedPaths}
+                                            activeEntryPath={previewEntry?.path || null}
+                                            scrollContainerRef={listBodyRef}
+                                            thumbnailsEnabled={thumbnailsEnabled}
+                                            onToggleSelect={handleToggleSelect}
+                                            actions={entryActions}
+                                            t={t}
+                                        />
+                                    )}
+                                </div>
                             </DrawerContentBody>
                         </DrawerContent>
                     </Drawer>

@@ -240,16 +240,16 @@ export async function listDirectory(dirPath: string): Promise<DirectoryListing> 
 }
 
 /**
- * Streams a file via Cockpit's native binary `fsread1` channel.
+ * Streams a file via Cockpit's native binary `fsread1` channel as zero-copy chunks.
  */
-export function readBinaryFile(
+function streamBinaryChunks(
     filePath: string,
     options: {
         maxBytes?: number;
         onProgress?: (loaded: number) => void;
         signal?: AbortSignal;
     } = {}
-): Promise<Uint8Array> {
+): Promise<{ chunks: Uint8Array[]; totalLength: number }> {
     return new Promise((resolve, reject) => {
         const cockpit = getCockpit();
         const ch = cockpit.channel({
@@ -267,6 +267,7 @@ export function readBinaryFile(
         const onAbort = () => {
             if (!settled) {
                 settled = true;
+                chunks.length = 0;
                 ch.close("cancelled");
                 reject(new DOMException("Aborted", "AbortError"));
             }
@@ -292,18 +293,56 @@ export function readBinaryFile(
             if (settled) return;
             settled = true;
             if (opts.problem) {
+                chunks.length = 0;
                 reject(new Error(opts.message || opts.problem));
                 return;
             }
-            const merged = new Uint8Array(totalLength);
-            let offset = 0;
-            for (const c of chunks) {
-                merged.set(c, offset);
-                offset += c.byteLength;
-            }
-            resolve(merged);
+            resolve({ chunks, totalLength });
         });
     });
+}
+
+/**
+ * Streams a file directly into a Blob without allocating a duplicate merged Uint8Array.
+ * Cuts peak browser memory roughly in half for large media previews and downloads.
+ */
+export async function readBinaryBlob(
+    filePath: string,
+    mimeType: string,
+    options: {
+        maxBytes?: number;
+        onProgress?: (loaded: number) => void;
+        signal?: AbortSignal;
+    } = {}
+): Promise<{ blob: Blob; size: number }> {
+    const { chunks, totalLength } = await streamBinaryChunks(filePath, options);
+    const blob = new Blob(chunks as BlobPart[], { type: mimeType });
+    chunks.length = 0;
+    return { blob, size: totalLength };
+}
+
+/**
+ * Streams a file via Cockpit's native binary `fsread1` channel into a single Uint8Array.
+ * Only used for small bounded buffers (e.g. text preview <= 5 MB).
+ */
+export async function readBinaryFile(
+    filePath: string,
+    options: {
+        maxBytes?: number;
+        onProgress?: (loaded: number) => void;
+        signal?: AbortSignal;
+    } = {}
+): Promise<Uint8Array> {
+    const { chunks, totalLength } = await streamBinaryChunks(filePath, options);
+    if (chunks.length === 1) return chunks[0];
+    const merged = new Uint8Array(totalLength);
+    let offset = 0;
+    for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.byteLength;
+    }
+    chunks.length = 0;
+    return merged;
 }
 
 export async function readFileAsBlobUrl(
@@ -315,14 +354,62 @@ export async function readFileAsBlobUrl(
         signal?: AbortSignal;
     } = {}
 ): Promise<{ url: string; size: number; mimeType: string }> {
-    const bytes = await readBinaryFile(filePath, options);
     const mimeType = getMimeType(fileName);
-    const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mimeType });
+    const { blob, size } = await readBinaryBlob(filePath, mimeType, options);
     return {
         url: URL.createObjectURL(blob),
-        size: bytes.byteLength,
+        size,
         mimeType,
     };
+}
+
+let pillowCheckPromise: Promise<boolean> | null = null;
+
+/** Checks once per session whether Python Pillow is installed on the host for server-side thumbnails. */
+export function hasServerPillow(): Promise<boolean> {
+    if (!pillowCheckPromise) {
+        pillowCheckPromise = getCockpit()
+            .spawn(["python3", "-c", "import PIL.Image"], { superuser: "try", err: "ignore" })
+            .then(() => true)
+            .catch(() => false);
+    }
+    return pillowCheckPromise;
+}
+
+const SERVER_THUMB_SCRIPT = `
+import sys, io
+from PIL import Image, ImageOps
+
+path = sys.argv[1]
+max_dim = int(sys.argv[2])
+with Image.open(path) as img:
+    img = ImageOps.exif_transpose(img)
+    img.thumbnail((max_dim, max_dim))
+    buf = io.BytesIO()
+    if img.mode not in ("RGB", "RGBA"):
+        img = img.convert("RGB")
+    try:
+        img.save(buf, format="WEBP", quality=80)
+    except Exception:
+        if img.mode == "RGBA":
+            bg = Image.new("RGB", img.size, (255, 255, 255))
+            bg.paste(img, mask=img.split()[3])
+            img = bg
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=80)
+    sys.stdout.buffer.write(buf.getvalue())
+`;
+
+export function readServerThumbnailBlob(
+    filePath: string,
+    maxDim = 320,
+    signal?: AbortSignal
+): Promise<Blob> {
+    return spawnBinaryBlob(
+        ["python3", "-c", SERVER_THUMB_SCRIPT, filePath, String(maxDim)],
+        "image/webp",
+        signal
+    );
 }
 
 export async function readTextFile(
@@ -461,8 +548,7 @@ export function triggerBrowserDownload(blob: Blob, filename: string): void {
 }
 
 export async function downloadSingleFile(filePath: string, fileName: string): Promise<void> {
-    const bytes = await readBinaryFile(filePath);
-    const blob = new Blob([bytes.buffer as ArrayBuffer], { type: getMimeType(fileName) });
+    const { blob } = await readBinaryBlob(filePath, getMimeType(fileName));
     triggerBrowserDownload(blob, fileName);
 }
 
@@ -489,7 +575,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             zf.write(full, name)
 `;
 
-function spawnBinaryStream(args: string[]): Promise<Uint8Array> {
+function spawnBinaryBlob(args: string[], mimeType: string, signal?: AbortSignal): Promise<Blob> {
     return new Promise((resolve, reject) => {
         const cockpit = getCockpit();
         const ch = cockpit.channel({
@@ -500,26 +586,42 @@ function spawnBinaryStream(args: string[]): Promise<Uint8Array> {
             err: "message",
         });
         const chunks: Uint8Array[] = [];
-        let total = 0;
+        let settled = false;
+
+        const onAbort = () => {
+            if (!settled) {
+                settled = true;
+                chunks.length = 0;
+                ch.close("cancelled");
+                reject(new DOMException("Aborted", "AbortError"));
+            }
+        };
+
+        if (signal) {
+            if (signal.aborted) {
+                onAbort();
+                return;
+            }
+            signal.addEventListener("abort", onAbort, { once: true });
+        }
 
         ch.addEventListener("message", (_ev, data) => {
             const bytes = data instanceof Uint8Array ? data : new TextEncoder().encode(String(data));
             chunks.push(bytes);
-            total += bytes.byteLength;
         });
 
         ch.addEventListener("close", (_ev, opts) => {
+            signal?.removeEventListener("abort", onAbort);
+            if (settled) return;
+            settled = true;
             if (opts.problem) {
+                chunks.length = 0;
                 reject(new Error(opts.message || opts.problem));
                 return;
             }
-            const merged = new Uint8Array(total);
-            let offset = 0;
-            for (const c of chunks) {
-                merged.set(c, offset);
-                offset += c.byteLength;
-            }
-            resolve(merged);
+            const blob = new Blob(chunks as BlobPart[], { type: mimeType });
+            chunks.length = 0;
+            resolve(blob);
         });
     });
 }
@@ -534,9 +636,9 @@ export async function downloadAsArchive(
         format === "tar.gz"
             ? ["tar", "-czf", "-", "-C", baseDir, "--", ...names]
             : ["python3", "-c", STREAM_ZIP_SCRIPT, baseDir, ...names];
-    const bytes = await spawnBinaryStream(args);
     const mime = format === "tar.gz" ? "application/gzip" : "application/zip";
-    triggerBrowserDownload(new Blob([bytes.buffer as ArrayBuffer], { type: mime }), archiveFilename);
+    const blob = await spawnBinaryBlob(args, mime);
+    triggerBrowserDownload(blob, archiveFilename);
 }
 
 export async function createDirectory(dirPath: string): Promise<void> {

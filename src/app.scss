@@ -180,6 +180,19 @@ body,
     }
 }
 
+.cfv-list-body-shell {
+    flex: 1 1 0% !important;
+    min-width: 0;
+    min-height: 0 !important;
+    width: 100%;
+    height: auto !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+}
+
 .cfv-list-body {
     flex: 1 1 0% !important;
     min-width: 0;
@@ -296,20 +309,33 @@ body,
         font-size: 0.88rem;
     }
 
+    .cfv-row {
+        height: 40px;
+    }
+
+    .cfv-virtual-spacer {
+        pointer-events: none;
+        background: transparent !important;
+    }
+
     .cfv-row-active {
         background: var(--pf-t--global--background--color--action--plain--hover) !important;
     }
 }
 
 /* Grid View */
+.cfv-grid-virtual-wrap {
+    padding-inline: 14px;
+    box-sizing: border-box;
+}
+
 .cfv-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-    gap: 0.75rem;
-    padding: 0.85rem;
+    gap: 12px;
 }
 
 .cfv-grid-card {
+    height: 192px;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--pf-t--global--border--color--default);
@@ -713,30 +739,42 @@ body,
     background: var(--pf-t--global--background--color--primary--default);
 }
 
-.cfv-code-table {
-    border-collapse: collapse;
-    width: 100%;
+.cfv-code-viewer-inner {
+    display: flex;
+    align-items: stretch;
+    min-width: max-content;
+    min-height: 100%;
+}
+
+.cfv-code-gutter {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    flex-shrink: 0;
+    min-width: 48px;
+    padding: 0.75rem 0.7rem 2rem 0.5rem;
+    text-align: right;
+    white-space: pre;
+    user-select: none;
     font-family: var(--pf-t--global--font--family--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.84rem;
     line-height: 1.55;
     font-variant-ligatures: none;
-}
-
-.cfv-code-ln {
-    width: 1%;
-    min-width: 48px;
-    padding: 0 0.7rem 0 0.5rem;
-    text-align: right;
-    user-select: none;
     color: var(--pf-t--global--text--color--subtle);
     background: var(--pf-t--global--background--color--secondary--default);
     border-right: 1px solid var(--pf-t--global--border--color--default);
-    vertical-align: top;
 }
 
-.cfv-code-line {
-    padding: 0 0.85rem;
+.cfv-code-pre {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 0.75rem 0.9rem 2rem;
+    font-family: var(--pf-t--global--font--family--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    tab-size: 2;
     white-space: pre;
+    font-variant-ligatures: none;
     background: transparent !important;
 }
 

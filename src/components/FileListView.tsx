@@ -1,4 +1,4 @@
-import React from "react";
+import React, { RefObject, useMemo } from "react";
 import {
     Table,
     TableGridBreakpoint,
@@ -7,23 +7,17 @@ import {
     Tr,
     Th,
     Td,
-    ActionsColumn,
-    IAction,
     ThProps,
 } from "@patternfly/react-table";
 import { Checkbox } from "@patternfly/react-core";
-import { FastTooltip } from "./FastTooltip";
 import { LinkIcon } from "@patternfly/react-icons";
 import { FileEntry } from "../lib/cockpit";
-import {
-    formatBytes,
-    formatDate,
-    formatModeString,
-    isExtractableArchive,
-    isTextEditable,
-} from "../lib/fileTypes";
+import { formatBytes, formatDate, formatModeString } from "../lib/fileTypes";
+import { computeVirtualRange, useScrollMetrics } from "../lib/useVirtualWindow";
 import { Strings } from "../i18n";
 import { FileTypeIcon } from "./FileIcon";
+import { FastTooltip } from "./FastTooltip";
+import { EntryActionMenu } from "./EntryActionMenu";
 
 export type SortColumn = "name" | "size" | "mtime";
 export type SortDirection = "asc" | "desc";
@@ -44,10 +38,97 @@ export interface EntryActions {
     onCopyPath: (entry: FileEntry) => void;
 }
 
+const LIST_ROW_HEIGHT = 40;
+const LIST_OVERSCAN = 12;
+
+interface RowProps {
+    entry: FileEntry;
+    isChecked: boolean;
+    isActive: boolean;
+    onToggleSelect: (path: string, checked: boolean) => void;
+    actions: EntryActions;
+    t: Strings;
+}
+
+const FileRow: React.FC<RowProps> = React.memo(
+    ({ entry, isChecked, isActive, onToggleSelect, actions, t }) => {
+        return (
+            <Tr
+                isClickable
+                isRowSelected={isActive}
+                className={isActive ? "cfv-row cfv-row-active" : "cfv-row"}
+                onRowClick={(ev) => {
+                    const target = ev?.target as HTMLElement | undefined;
+                    if (target?.closest("input, button, a, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) {
+                        return;
+                    }
+                    if (entry.isDir) {
+                        actions.onOpen(entry);
+                    } else {
+                        actions.onSelectPreview(entry);
+                    }
+                }}
+                onDoubleClick={(ev) => {
+                    const target = ev.target as HTMLElement;
+                    if (target.closest("input, button, a, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) {
+                        return;
+                    }
+                    if (entry.isDir) {
+                        actions.onOpen(entry);
+                    } else {
+                        actions.onOpenFullscreen(entry, false);
+                    }
+                }}
+            >
+                <Td className="cfv-col-check">
+                    <Checkbox
+                        id={`chk-${entry.path}`}
+                        aria-label={`Select ${entry.name}`}
+                        isChecked={isChecked}
+                        onChange={(_ev, checked) => onToggleSelect(entry.path, checked)}
+                    />
+                </Td>
+                <Td dataLabel={t.name} className="cfv-cell-name">
+                    <span className="cfv-name-wrap">
+                        <FileTypeIcon category={entry.category} size="sm" />
+                        <span className={`cfv-filename ${entry.brokenSymlink ? "cfv-broken-link" : ""}`}>
+                            {entry.name}
+                        </span>
+                        {entry.isSymlink && (
+                            <FastTooltip content={`${t.symlinkTo}: ${entry.linkTarget || ""}`}>
+                                <span className="cfv-symlink-badge">
+                                    <LinkIcon />
+                                </span>
+                            </FastTooltip>
+                        )}
+                    </span>
+                </Td>
+                <Td dataLabel={t.size} modifier="nowrap" className="cfv-cell-muted">
+                    {entry.isDir ? "—" : formatBytes(entry.size)}
+                </Td>
+                <Td dataLabel={t.permissions} modifier="nowrap" className="cfv-cell-mono">
+                    {formatModeString(entry.mode, entry.isDir, entry.isSymlink)}
+                </Td>
+                <Td dataLabel={t.owner} modifier="nowrap" className="cfv-cell-muted">
+                    {entry.owner}:{entry.group}
+                </Td>
+                <Td dataLabel={t.modified} modifier="nowrap" className="cfv-cell-muted">
+                    {formatDate(entry.mtime)}
+                </Td>
+                <Td isActionCell>
+                    <EntryActionMenu entry={entry} actions={actions} t={t} />
+                </Td>
+            </Tr>
+        );
+    }
+);
+FileRow.displayName = "FileRow";
+
 interface Props {
     entries: FileEntry[];
     selectedPaths: Set<string>;
     activeEntryPath: string | null;
+    scrollContainerRef: RefObject<HTMLElement | null>;
     sortBy: SortColumn;
     sortDir: SortDirection;
     onSortChange: (col: SortColumn, dir: SortDirection) => void;
@@ -57,52 +138,11 @@ interface Props {
     t: Strings;
 }
 
-export function buildEntryActionItems(entry: FileEntry, actions: EntryActions, t: Strings): IAction[] {
-    const items: IAction[] = [];
-
-    if (entry.isDir) {
-        items.push(
-            { title: t.openDir, onClick: () => actions.onOpen(entry) },
-            { title: t.downloadTarGz, onClick: () => actions.onDownloadArchive(entry, "tar.gz") },
-            { title: t.downloadZip, onClick: () => actions.onDownloadArchive(entry, "zip") }
-        );
-    } else {
-        items.push({ title: t.preview, onClick: () => actions.onOpenFullscreen(entry, false) });
-        if (isTextEditable(entry.category)) {
-            items.push({ title: t.edit, onClick: () => actions.onOpenFullscreen(entry, true) });
-        }
-        items.push({ title: t.download, onClick: () => actions.onDownload(entry) });
-    }
-
-    items.push({ isSeparator: true });
-    items.push(
-        { title: t.rename, onClick: () => actions.onRename(entry) },
-        { title: t.copy, onClick: () => actions.onCopy([entry]) },
-        { title: t.move, onClick: () => actions.onMove([entry]) },
-        { title: t.chmodChown, onClick: () => actions.onChmod([entry]) },
-        { title: t.compress, onClick: () => actions.onCompress([entry]) }
-    );
-
-    if (!entry.isDir && isExtractableArchive(entry.name)) {
-        items.push(
-            { title: t.extract, onClick: () => actions.onExtract(entry, false) },
-            { title: t.extractTo, onClick: () => actions.onExtract(entry, true) }
-        );
-    }
-
-    items.push(
-        { title: t.copyPath, onClick: () => actions.onCopyPath(entry) },
-        { isSeparator: true },
-        { title: t.delete, onClick: () => actions.onDelete([entry]) }
-    );
-
-    return items;
-}
-
 export const FileListView: React.FC<Props> = ({
     entries,
     selectedPaths,
     activeEntryPath,
+    scrollContainerRef,
     sortBy,
     sortDir,
     onSortChange,
@@ -111,8 +151,20 @@ export const FileListView: React.FC<Props> = ({
     actions,
     t,
 }) => {
-    const allSelected = entries.length > 0 && entries.every((e) => selectedPaths.has(e.path));
-    const someSelected = entries.some((e) => selectedPaths.has(e.path));
+    const { scrollTop, viewportHeight } = useScrollMetrics(scrollContainerRef);
+
+    const { startIndex, endIndex, topSpacer, bottomSpacer } = useMemo(
+        () => computeVirtualRange(entries.length, LIST_ROW_HEIGHT, scrollTop, viewportHeight, LIST_OVERSCAN),
+        [entries.length, scrollTop, viewportHeight]
+    );
+
+    const visibleSlice = useMemo(
+        () => entries.slice(startIndex, endIndex),
+        [entries, startIndex, endIndex]
+    );
+
+    const allSelected = entries.length > 0 && selectedPaths.size >= entries.length && entries.every((e) => selectedPaths.has(e.path));
+    const someSelected = selectedPaths.size > 0 && entries.some((e) => selectedPaths.has(e.path));
 
     const getSortParams = (col: SortColumn, colIndex: number): ThProps["sort"] => ({
         sortBy: {
@@ -152,79 +204,27 @@ export const FileListView: React.FC<Props> = ({
                 </Tr>
             </Thead>
             <Tbody>
-                {entries.map((entry) => {
-                    const isChecked = selectedPaths.has(entry.path);
-                    const isActive = activeEntryPath === entry.path;
-                    return (
-                        <Tr
-                            key={entry.path}
-                            isClickable
-                            isRowSelected={isActive}
-                            className={isActive ? "cfv-row-active" : undefined}
-                            onRowClick={(ev) => {
-                                const target = ev?.target as HTMLElement | undefined;
-                                if (target?.closest("input, button, a, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) {
-                                    return;
-                                }
-                                if (entry.isDir) {
-                                    actions.onOpen(entry);
-                                } else {
-                                    actions.onSelectPreview(entry);
-                                }
-                            }}
-                            onDoubleClick={(ev) => {
-                                const target = ev.target as HTMLElement;
-                                if (target.closest("input, button, a, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) {
-                                    return;
-                                }
-                                if (entry.isDir) {
-                                    actions.onOpen(entry);
-                                } else {
-                                    actions.onOpenFullscreen(entry, false);
-                                }
-                            }}
-                        >
-                            <Td className="cfv-col-check">
-                                <Checkbox
-                                    id={`chk-${entry.path}`}
-                                    aria-label={`Select ${entry.name}`}
-                                    isChecked={isChecked}
-                                    onChange={(_ev, checked) => onToggleSelect(entry.path, checked)}
-                                />
-                            </Td>
-                            <Td dataLabel={t.name} className="cfv-cell-name">
-                                <span className="cfv-name-wrap">
-                                    <FileTypeIcon category={entry.category} size="sm" />
-                                    <span className={`cfv-filename ${entry.brokenSymlink ? "cfv-broken-link" : ""}`}>
-                                        {entry.name}
-                                    </span>
-                                    {entry.isSymlink && (
-                                        <FastTooltip content={`${t.symlinkTo}: ${entry.linkTarget || ""}`}>
-                                            <span className="cfv-symlink-badge">
-                                                <LinkIcon />
-                                            </span>
-                                        </FastTooltip>
-                                    )}
-                                </span>
-                            </Td>
-                            <Td dataLabel={t.size} modifier="nowrap" className="cfv-cell-muted">
-                                {entry.isDir ? "—" : formatBytes(entry.size)}
-                            </Td>
-                            <Td dataLabel={t.permissions} modifier="nowrap" className="cfv-cell-mono">
-                                {formatModeString(entry.mode, entry.isDir, entry.isSymlink)}
-                            </Td>
-                            <Td dataLabel={t.owner} modifier="nowrap" className="cfv-cell-muted">
-                                {entry.owner}:{entry.group}
-                            </Td>
-                            <Td dataLabel={t.modified} modifier="nowrap" className="cfv-cell-muted">
-                                {formatDate(entry.mtime)}
-                            </Td>
-                            <Td isActionCell>
-                                <ActionsColumn items={buildEntryActionItems(entry, actions, t)} />
-                            </Td>
-                        </Tr>
-                    );
-                })}
+                {topSpacer > 0 && (
+                    <tr className="cfv-virtual-spacer" aria-hidden="true">
+                        <td colSpan={7} style={{ height: `${topSpacer}px`, padding: 0, border: 0 }} />
+                    </tr>
+                )}
+                {visibleSlice.map((entry) => (
+                    <FileRow
+                        key={entry.path}
+                        entry={entry}
+                        isChecked={selectedPaths.has(entry.path)}
+                        isActive={activeEntryPath === entry.path}
+                        onToggleSelect={onToggleSelect}
+                        actions={actions}
+                        t={t}
+                    />
+                ))}
+                {bottomSpacer > 0 && (
+                    <tr className="cfv-virtual-spacer" aria-hidden="true">
+                        <td colSpan={7} style={{ height: `${bottomSpacer}px`, padding: 0, border: 0 }} />
+                    </tr>
+                )}
             </Tbody>
         </Table>
     );

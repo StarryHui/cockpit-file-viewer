@@ -1,20 +1,20 @@
-import React, { useEffect, useRef, useState } from "react";
-import {
-    Checkbox,
-    Dropdown,
-    DropdownItem,
-    DropdownList,
-    Divider,
-    MenuToggle,
-    MenuToggleElement,
-} from "@patternfly/react-core";
-import { EllipsisVIcon, LinkIcon } from "@patternfly/react-icons";
+import React, { RefObject, useEffect, useMemo, useState } from "react";
+import { Checkbox } from "@patternfly/react-core";
+import { LinkIcon } from "@patternfly/react-icons";
 import { FileEntry } from "../lib/cockpit";
 import { formatBytes, IMAGE_THUMB_LIMIT } from "../lib/fileTypes";
 import { thumbnailManager } from "../lib/thumbnails";
+import { computeVirtualRange, useScrollMetrics } from "../lib/useVirtualWindow";
 import { Strings } from "../i18n";
 import { FileTypeIcon } from "./FileIcon";
-import { buildEntryActionItems, EntryActions } from "./FileListView";
+import { EntryActionMenu } from "./EntryActionMenu";
+import type { EntryActions } from "./FileListView";
+
+const GRID_MIN_CARD_WIDTH = 156;
+const GRID_GAP = 12;
+const GRID_PADDING = 14;
+const GRID_ROW_HEIGHT = 204; // card height (~192px) + 12px gap
+const GRID_OVERSCAN_ROWS = 2;
 
 interface CardProps {
     entry: FileEntry;
@@ -26,157 +26,112 @@ interface CardProps {
     t: Strings;
 }
 
-const GridCard: React.FC<CardProps> = ({
-    entry,
-    isSelected,
-    isActive,
-    thumbnailsEnabled,
-    onToggleSelect,
-    actions,
-    t,
-}) => {
-    const cardRef = useRef<HTMLDivElement | null>(null);
-    const [thumbUrl, setThumbUrl] = useState<string | null>(null);
-    const [menuOpen, setMenuOpen] = useState(false);
+const GridCard: React.FC<CardProps> = React.memo(
+    ({ entry, isSelected, isActive, thumbnailsEnabled, onToggleSelect, actions, t }) => {
+        const canLoadThumb =
+            thumbnailsEnabled &&
+            entry.category === "image" &&
+            !entry.brokenSymlink &&
+            entry.size > 0 &&
+            entry.size <= IMAGE_THUMB_LIMIT;
 
-    const canLoadThumb =
-        thumbnailsEnabled &&
-        entry.category === "image" &&
-        !entry.brokenSymlink &&
-        entry.size > 0 &&
-        entry.size <= IMAGE_THUMB_LIMIT;
-
-    useEffect(() => {
-        if (!canLoadThumb) {
-            setThumbUrl(null);
-            return;
-        }
-        const key = `${entry.path}:${entry.size}:${entry.mtime}`;
-        const cached = thumbnailManager.getCached(key);
-        if (cached) {
-            setThumbUrl(cached);
-            return;
-        }
-
-        const node = cardRef.current;
-        if (!node) return;
-
-        let cancelled = false;
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries.some((e) => e.isIntersecting)) {
-                    observer.disconnect();
-                    thumbnailManager
-                        .load(entry.path, entry.name, entry.size, entry.mtime)
-                        .then((url) => {
-                            if (!cancelled && url) setThumbUrl(url);
-                        });
-                }
-            },
-            { rootMargin: "160px" }
+        const cacheKey = `${entry.path}:${entry.size}:${entry.mtime}`;
+        const [thumbUrl, setThumbUrl] = useState<string | null>(() =>
+            canLoadThumb ? thumbnailManager.getCached(cacheKey) || null : null
         );
-        observer.observe(node);
 
-        return () => {
-            cancelled = true;
-            observer.disconnect();
-        };
-    }, [canLoadThumb, entry.path, entry.name, entry.size, entry.mtime]);
+        useEffect(() => {
+            if (!canLoadThumb) {
+                setThumbUrl(null);
+                return;
+            }
+            const cached = thumbnailManager.getCached(cacheKey);
+            if (cached) {
+                setThumbUrl(cached);
+                return;
+            }
 
-    const actionItems = buildEntryActionItems(entry, actions, t);
+            // Virtualization guarantees only visible/near-visible cards are mounted.
+            // Abort immediately if the card scrolls out of the virtual window.
+            const controller = new AbortController();
+            thumbnailManager
+                .load(entry.path, entry.name, entry.size, entry.mtime, controller.signal)
+                .then((url) => {
+                    if (!controller.signal.aborted && url) {
+                        setThumbUrl(url);
+                    }
+                });
 
-    return (
-        <div
-            ref={cardRef}
-            className={`cfv-grid-card ${isActive ? "cfv-grid-card--active" : ""} ${isSelected ? "cfv-grid-card--selected" : ""}`}
-            onClick={(ev) => {
-                const target = ev.target as HTMLElement;
-                if (target.closest("input, button, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) return;
-                if (entry.isDir) {
-                    actions.onOpen(entry);
-                } else {
-                    actions.onSelectPreview(entry);
-                }
-            }}
-            onDoubleClick={(ev) => {
-                const target = ev.target as HTMLElement;
-                if (target.closest("input, button, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) return;
-                if (entry.isDir) {
-                    actions.onOpen(entry);
-                } else {
-                    actions.onOpenFullscreen(entry, false);
-                }
-            }}
-        >
-            <div className="cfv-grid-card-top">
-                <Checkbox
-                    id={`grid-chk-${entry.path}`}
-                    aria-label={`Select ${entry.name}`}
-                    isChecked={isSelected}
-                    onChange={(_ev, checked) => onToggleSelect(entry.path, checked)}
-                />
-                <Dropdown
-                    isOpen={menuOpen}
-                    onSelect={() => setMenuOpen(false)}
-                    onOpenChange={(open) => setMenuOpen(open)}
-                    popperProps={{ position: "right" }}
-                    toggle={(toggleRef: React.Ref<MenuToggleElement>) => (
-                        <MenuToggle
-                            ref={toggleRef}
-                            aria-label={t.actions}
-                            variant="plain"
-                            onClick={() => setMenuOpen((o) => !o)}
-                            isExpanded={menuOpen}
-                            className="cfv-grid-menu-btn"
-                        >
-                            <EllipsisVIcon />
-                        </MenuToggle>
+            return () => {
+                controller.abort();
+            };
+        }, [canLoadThumb, cacheKey, entry.path, entry.name, entry.size, entry.mtime]);
+
+        return (
+            <div
+                className={`cfv-grid-card ${isActive ? "cfv-grid-card--active" : ""} ${isSelected ? "cfv-grid-card--selected" : ""}`}
+                onClick={(ev) => {
+                    const target = ev.target as HTMLElement;
+                    if (target.closest("input, button, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) return;
+                    if (entry.isDir) {
+                        actions.onOpen(entry);
+                    } else {
+                        actions.onSelectPreview(entry);
+                    }
+                }}
+                onDoubleClick={(ev) => {
+                    const target = ev.target as HTMLElement;
+                    if (target.closest("input, button, .pf-v6-c-menu, .pf-v6-c-menu-toggle")) return;
+                    if (entry.isDir) {
+                        actions.onOpen(entry);
+                    } else {
+                        actions.onOpenFullscreen(entry, false);
+                    }
+                }}
+            >
+                <div className="cfv-grid-card-top">
+                    <Checkbox
+                        id={`grid-chk-${entry.path}`}
+                        aria-label={`Select ${entry.name}`}
+                        isChecked={isSelected}
+                        onChange={(_ev, checked) => onToggleSelect(entry.path, checked)}
+                    />
+                    <EntryActionMenu
+                        entry={entry}
+                        actions={actions}
+                        t={t}
+                        buttonClassName="cfv-grid-menu-btn"
+                    />
+                </div>
+
+                <div className="cfv-grid-thumb">
+                    {thumbUrl ? (
+                        <img src={thumbUrl} alt={entry.name} loading="lazy" draggable={false} />
+                    ) : (
+                        <FileTypeIcon category={entry.category} size="lg" />
                     )}
-                >
-                    <DropdownList>
-                        {actionItems.map((item, idx) =>
-                            item.isSeparator ? (
-                                <Divider component="li" key={`sep-${idx}`} />
-                            ) : (
-                                <DropdownItem
-                                    key={`act-${idx}`}
-                                    onClick={(ev) => {
-                                        item.onClick?.(ev as unknown as React.MouseEvent, 0, {}, {});
-                                    }}
-                                >
-                                    {item.title}
-                                </DropdownItem>
-                            )
-                        )}
-                    </DropdownList>
-                </Dropdown>
-            </div>
-
-            <div className="cfv-grid-thumb">
-                {thumbUrl ? (
-                    <img src={thumbUrl} alt={entry.name} loading="lazy" draggable={false} />
-                ) : (
-                    <FileTypeIcon category={entry.category} size="lg" />
-                )}
-            </div>
-
-            <div className="cfv-grid-meta" title={entry.name}>
-                <div className={`cfv-grid-name ${entry.brokenSymlink ? "cfv-broken-link" : ""}`}>
-                    {entry.isSymlink && <LinkIcon className="cfv-grid-link-icon" />}
-                    <span>{entry.name}</span>
                 </div>
-                <div className="cfv-grid-sub">
-                    {entry.isDir ? t.directory : formatBytes(entry.size)}
+
+                <div className="cfv-grid-meta" title={entry.name}>
+                    <div className={`cfv-grid-name ${entry.brokenSymlink ? "cfv-broken-link" : ""}`}>
+                        {entry.isSymlink && <LinkIcon className="cfv-grid-link-icon" />}
+                        <span>{entry.name}</span>
+                    </div>
+                    <div className="cfv-grid-sub">
+                        {entry.isDir ? t.directory : formatBytes(entry.size)}
+                    </div>
                 </div>
             </div>
-        </div>
-    );
-};
+        );
+    }
+);
+GridCard.displayName = "GridCard";
 
 interface GridProps {
     entries: FileEntry[];
     selectedPaths: Set<string>;
     activeEntryPath: string | null;
+    scrollContainerRef: RefObject<HTMLElement | null>;
     thumbnailsEnabled: boolean;
     onToggleSelect: (path: string, checked: boolean) => void;
     actions: EntryActions;
@@ -187,25 +142,65 @@ export const FileGridView: React.FC<GridProps> = ({
     entries,
     selectedPaths,
     activeEntryPath,
+    scrollContainerRef,
     thumbnailsEnabled,
     onToggleSelect,
     actions,
     t,
 }) => {
+    const { scrollTop, viewportHeight, viewportWidth } = useScrollMetrics(scrollContainerRef);
+
+    const columns = useMemo(() => {
+        const innerWidth = Math.max(GRID_MIN_CARD_WIDTH, viewportWidth - GRID_PADDING * 2);
+        return Math.max(1, Math.floor((innerWidth + GRID_GAP) / (GRID_MIN_CARD_WIDTH + GRID_GAP)));
+    }, [viewportWidth]);
+
+    const totalRows = Math.ceil(entries.length / columns);
+
+    const { startIndex: startRow, endIndex: endRow, topSpacer, bottomSpacer } = useMemo(
+        () =>
+            computeVirtualRange(
+                totalRows,
+                GRID_ROW_HEIGHT,
+                Math.max(0, scrollTop - GRID_PADDING),
+                viewportHeight,
+                GRID_OVERSCAN_ROWS
+            ),
+        [totalRows, scrollTop, viewportHeight]
+    );
+
+    const visibleSlice = useMemo(
+        () => entries.slice(startRow * columns, endRow * columns),
+        [entries, startRow, endRow, columns]
+    );
+
     return (
-        <div className="cfv-grid">
-            {entries.map((entry) => (
-                <GridCard
-                    key={entry.path}
-                    entry={entry}
-                    isSelected={selectedPaths.has(entry.path)}
-                    isActive={activeEntryPath === entry.path}
-                    thumbnailsEnabled={thumbnailsEnabled}
-                    onToggleSelect={onToggleSelect}
-                    actions={actions}
-                    t={t}
-                />
-            ))}
+        <div
+            className="cfv-grid-virtual-wrap"
+            style={{
+                paddingTop: `${GRID_PADDING + topSpacer}px`,
+                paddingBottom: `${GRID_PADDING + bottomSpacer}px`,
+            }}
+        >
+            <div
+                className="cfv-grid"
+                style={{
+                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                }}
+            >
+                {visibleSlice.map((entry) => (
+                    <GridCard
+                        key={entry.path}
+                        entry={entry}
+                        isSelected={selectedPaths.has(entry.path)}
+                        isActive={activeEntryPath === entry.path}
+                        thumbnailsEnabled={thumbnailsEnabled}
+                        onToggleSelect={onToggleSelect}
+                        actions={actions}
+                        t={t}
+                    />
+                ))}
+            </div>
         </div>
     );
 };
