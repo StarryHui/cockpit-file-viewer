@@ -1,5 +1,5 @@
 %global debug_package %{nil}
-%{!?pkg_version:%define pkg_version 1.0.2}
+%{!?pkg_version:%define pkg_version 1.0.3}
 
 Name:           cockpit-file-viewer
 Version:        %{pkg_version}
@@ -40,6 +40,9 @@ cp -a dist/. %{buildroot}%{_datadir}/cockpit/file-viewer/
 %{_datadir}/cockpit/file-viewer/
 
 %changelog
+* Sun Dec 13 2026 StarryHui <niuzaniuza@outlook.com> - 1.0.3-1
+- Match Cockpit 337 native page chrome padding, 1px card border, and rounded corners
+
 * Sun Dec 13 2026 StarryHui <niuzaniuza@outlook.com> - 1.0.2-1
 - Add virtual scrolling, React.memo, and lazy action menus for large directories
 - Add two-tier thumbnail downscaling (server Pillow / client 320px WebP) and cancellable loading

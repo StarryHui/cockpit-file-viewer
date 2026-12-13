@@ -1,6 +1,6 @@
 {
   "name": "cockpit-file-viewer",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "A native Cockpit plugin for browsing, previewing (code, Markdown, images, audio/video), editing, and managing server files.",
   "author": "StarryHui <niuzaniuza@outlook.com>",
