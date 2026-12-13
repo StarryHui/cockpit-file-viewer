@@ -1,5 +1,5 @@
 %global debug_package %{nil}
-%{!?pkg_version:%define pkg_version 1.0.1}
+%{!?pkg_version:%define pkg_version 1.0.2}
 
 Name:           cockpit-file-viewer
 Version:        %{pkg_version}
@@ -40,6 +40,12 @@ cp -a dist/. %{buildroot}%{_datadir}/cockpit/file-viewer/
 %{_datadir}/cockpit/file-viewer/
 
 %changelog
+* Sun Dec 13 2026 StarryHui <niuzaniuza@outlook.com> - 1.0.2-1
+- Add virtual scrolling, React.memo, and lazy action menus for large directories
+- Add two-tier thumbnail downscaling (server Pillow / client 320px WebP) and cancellable loading
+- Switch binary reads and archive downloads to zero-copy Blob(chunks)
+- Optimize CodeEditor typing latency and replace read-only code table with sticky-gutter <pre>
+
 * Sun Dec 13 2026 StarryHui <niuzaniuza@outlook.com> - 1.0.1-1
 - Add RPM packaging alongside DEB and npm releases
 - Restore full-width layout and single horizontal scrollbar
