@@ -88,7 +88,6 @@ import { FileGridView } from "./components/FileGridView";
 import { PreviewContent } from "./components/PreviewContent";
 import { ActionModals, ModalState } from "./components/Modals";
 import { FileTypeIcon } from "./components/FileIcon";
-import { HorizontalScrollBar } from "./components/HorizontalScrollBar";
 
 interface ToastItem {
     id: number;
@@ -160,7 +159,6 @@ export const App: React.FC = () => {
     const [toasts, setToasts] = useState<ToastItem[]>([]);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const listScrollRef = useRef<HTMLDivElement | null>(null);
     const dragCounterRef = useRef(0);
     const internalDragRef = useRef(false);
     const toastSeqRef = useRef(1);
@@ -967,75 +965,69 @@ export const App: React.FC = () => {
                     <Drawer isExpanded={previewOpen} isInline className="cfv-drawer">
                         <DrawerContent panelContent={previewDrawerPanel}>
                             <DrawerContentBody className="cfv-list-body">
-                                <div ref={listScrollRef} className="cfv-list-scroll">
-                                    {loading ? (
-                                        <div className="cfv-center-state">
-                                            <Spinner size="xl" aria-label={t.loading} />
-                                        </div>
-                                    ) : dirError ? (
-                                        <div className="cfv-error-pad">
-                                            <Alert variant="danger" isInline title={dirError} />
-                                        </div>
-                                    ) : visibleEntries.length === 0 ? (
-                                        <EmptyState
-                                            headingLevel="h4"
-                                            titleText={searchQuery ? t.noMatches : t.emptyDir}
-                                            icon={FolderIcon}
-                                        >
-                                            <EmptyStateBody />
-                                        </EmptyState>
-                                    ) : viewMode === "list" ? (
-                                        <FileListView
-                                            entries={visibleEntries}
-                                            selectedPaths={selectedPaths}
-                                            activeEntryPath={previewEntry?.path || null}
-                                            sortBy={sortBy}
-                                            sortDir={sortDir}
-                                            onSortChange={(col, dir) => {
-                                                setSortBy(col);
-                                                setSortDir(dir);
-                                            }}
-                                            onToggleSelect={(path, checked) => {
-                                                setSelectedPaths((prev) => {
-                                                    const next = new Set(prev);
-                                                    if (checked) next.add(path);
-                                                    else next.delete(path);
-                                                    return next;
-                                                });
-                                            }}
-                                            onToggleSelectAll={(checked) => {
-                                                if (checked) {
-                                                    setSelectedPaths(new Set(visibleEntries.map((e) => e.path)));
-                                                } else {
-                                                    setSelectedPaths(new Set());
-                                                }
-                                            }}
-                                            actions={entryActions}
-                                            t={t}
-                                        />
-                                    ) : (
-                                        <FileGridView
-                                            entries={visibleEntries}
-                                            selectedPaths={selectedPaths}
-                                            activeEntryPath={previewEntry?.path || null}
-                                            thumbnailsEnabled={thumbnailsEnabled}
-                                            onToggleSelect={(path, checked) => {
-                                                setSelectedPaths((prev) => {
-                                                    const next = new Set(prev);
-                                                    if (checked) next.add(path);
-                                                    else next.delete(path);
-                                                    return next;
-                                                });
-                                            }}
-                                            actions={entryActions}
-                                            t={t}
-                                        />
-                                    )}
-                                </div>
-                                <HorizontalScrollBar
-                                    targetRef={listScrollRef}
-                                    depsKey={`${currentDir}:${visibleEntries.length}:${viewMode}:${previewOpen}`}
-                                />
+                                {loading ? (
+                                    <div className="cfv-center-state">
+                                        <Spinner size="xl" aria-label={t.loading} />
+                                    </div>
+                                ) : dirError ? (
+                                    <div className="cfv-error-pad">
+                                        <Alert variant="danger" isInline title={dirError} />
+                                    </div>
+                                ) : visibleEntries.length === 0 ? (
+                                    <EmptyState
+                                        headingLevel="h4"
+                                        titleText={searchQuery ? t.noMatches : t.emptyDir}
+                                        icon={FolderIcon}
+                                    >
+                                        <EmptyStateBody />
+                                    </EmptyState>
+                                ) : viewMode === "list" ? (
+                                    <FileListView
+                                        entries={visibleEntries}
+                                        selectedPaths={selectedPaths}
+                                        activeEntryPath={previewEntry?.path || null}
+                                        sortBy={sortBy}
+                                        sortDir={sortDir}
+                                        onSortChange={(col, dir) => {
+                                            setSortBy(col);
+                                            setSortDir(dir);
+                                        }}
+                                        onToggleSelect={(path, checked) => {
+                                            setSelectedPaths((prev) => {
+                                                const next = new Set(prev);
+                                                if (checked) next.add(path);
+                                                else next.delete(path);
+                                                return next;
+                                            });
+                                        }}
+                                        onToggleSelectAll={(checked) => {
+                                            if (checked) {
+                                                setSelectedPaths(new Set(visibleEntries.map((e) => e.path)));
+                                            } else {
+                                                setSelectedPaths(new Set());
+                                            }
+                                        }}
+                                        actions={entryActions}
+                                        t={t}
+                                    />
+                                ) : (
+                                    <FileGridView
+                                        entries={visibleEntries}
+                                        selectedPaths={selectedPaths}
+                                        activeEntryPath={previewEntry?.path || null}
+                                        thumbnailsEnabled={thumbnailsEnabled}
+                                        onToggleSelect={(path, checked) => {
+                                            setSelectedPaths((prev) => {
+                                                const next = new Set(prev);
+                                                if (checked) next.add(path);
+                                                else next.delete(path);
+                                                return next;
+                                            });
+                                        }}
+                                        actions={entryActions}
+                                        t={t}
+                                    />
+                                )}
                             </DrawerContentBody>
                         </DrawerContent>
                     </Drawer>
